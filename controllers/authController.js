@@ -1,6 +1,9 @@
 const userModel = require("../models/userModel");
 const bcrypt = require('bcryptjs')
 const JWT = require('jsonwebtoken')
+const nodemailer = require('nodemailer')
+// const { sendWelcomeEmail } = require("../services/emailService");
+const { sendWelcomeEmail } = require("./services/emailService");
 
 //REGISTER
 const registerController = async (req,res) => {
@@ -39,6 +42,9 @@ const hashedPassword = await bcrypt.hash(password, salt);
             phone,
             answer,
             });
+
+            await sendWelcomeEmail(email);
+
         res.status(201).send({
             success:true,
             message:"Successfully Registered",
@@ -161,5 +167,45 @@ const loginController = async (req,res) => {
     }
 }
 
+//send email
 
-module.exports = { registerController, loginController };
+const sendEmailController = async (req,res) => {
+    try {
+        let {receiver} = req.body;
+        let transporter = nodemailer.createTransport({
+            host: "smtp.gmail.com",
+            port: 587,
+            secure: false,
+            auth:{
+                user:process.env.EMAIL,
+                pass:process.env.EMAIL_PASSWORD
+            },
+            family: 4,
+             tls: {
+        rejectUnauthorized: false   // <-- ye line add karo
+    }
+        }) 
+
+        const mailOption = {
+            from:process.env.EMAIL,
+            to:receiver,
+            subject:"Welcome Email",
+            text:`Welcome to our website, hope you like it ${receiver}`
+        }
+        let mailSend = await transporter.sendMail(mailOption);
+        return res.status(200).send({
+            message:"Message Send Successfully"
+        })
+      
+    } catch (error) {
+        console.log(error)
+        res.status(500).send({
+            status:false,
+            message:'Error in send email API',
+            error
+        })
+    }
+};
+
+ 
+module.exports = { registerController, loginController, sendEmailController };

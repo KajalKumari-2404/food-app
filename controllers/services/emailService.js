@@ -1,6 +1,6 @@
 const nodemailer = require("nodemailer");
 
-const sendWelcomeEmail = async (receiver) => {
+const sendWelcomeEmail = async (receiver,subject,text) => {
   try {
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
@@ -19,8 +19,8 @@ const sendWelcomeEmail = async (receiver) => {
     const mailOption = {
       from: process.env.EMAIL,
       to: receiver,
-      subject: "Welcome Email",
-      text: `Welcome to our website, hope you like it ${receiver}`,
+      subject:subject,
+      text: text
     };
 
     const info = await transporter.sendMail(mailOption);

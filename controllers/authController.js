@@ -43,7 +43,7 @@ const hashedPassword = await bcrypt.hash(password, salt);
             answer,
             });
 
-            await sendWelcomeEmail(email);
+            await sendWelcomeEmail(email, text);
 
         res.status(201).send({
             success:true,
@@ -146,16 +146,52 @@ const loginController = async (req,res) => {
         }
 
         //token
-        const token = JWT.sign({id:user._id}, process.env.JWT_SECRET, {
-            expiresIn: "7d",
-        })
+        // const token = JWT.sign({id:user._id}, process.env.JWT_SECRET, {
+        //     expiresIn: "7d",
+        // })
+
+        // Access Token
+  const accessToken = JWT.sign(
+    {
+        id: user._id,
+        email: user.email
+    },
+    process.env.JWT_SECRET,
+    {
+        expiresIn: "25m"
+    }
+);
+
+// Refresh Token
+const refreshToken = JWT.sign(
+    {
+        id: user._id
+    },
+    process.env.REFRESH_SECRET,
+    {
+        expiresIn: "7d"
+    }
+);
+
+        await sendWelcomeEmail(email,"welcome login" ,"welcome to login page");
+
         user.password = undefined;
+        // res.status(200).send({
+        //     success:true,
+        //     message:'Login Successfully',
+        //     token,
+        //     user,
+        // });
+
         res.status(200).send({
-            success:true,
-            message:'Login Successfully',
-            token,
-            user,
-        });
+    success: true,
+    message: "Login Successfully",
+    accessToken,
+    refreshToken,
+    user,
+});
+
+
 
     } catch (error) {
         console.log(error)
@@ -207,5 +243,53 @@ const sendEmailController = async (req,res) => {
     }
 };
 
+// access token
+
+const refreshTokenController = async (req,res) => {
+    try {
+
+        const { refreshToken } = req.body;
+
+        if (!refreshToken) {
+            return res.status(401).send({
+                success: false,
+                message: "Refresh Token Required"
+            });
+        }
+
+        // Refresh Token Verify
+        const decode = JWT.verify(
+            refreshToken,
+            process.env.REFRESH_SECRET
+        );
+
+        // New Access Token Generate
+        const accessToken = JWT.sign(
+            {
+                id: decode.id
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "25m"
+            }
+        );
+
+        return res.status(200).send({
+            success:true,
+            message:'Successfully login',
+            accessToken,
+            refreshToken
+        });
+    
+    } catch (error) {
+        console.log(error)
+        res.status(500).send({
+            success:false,
+            message:'Error in refresh token ',
+            error
+        })
+    }
+};
+
  
-module.exports = { registerController, loginController, sendEmailController };
+module.exports = { registerController, loginController, sendEmailController, refreshTokenController };

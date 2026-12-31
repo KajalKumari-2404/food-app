@@ -273,5 +273,4 @@ const orderStatusController = async (req,res) => {
 };
 
 
-
 module.exports = { createFoodController, getAllFoodsController, getSingleFoodController, getFoodByResturantController, updateFoodController, deleteFoodController, placeOrderController, orderStatusController };

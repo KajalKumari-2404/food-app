@@ -12,7 +12,3 @@ const testUserController = (req,res) => {
 } 
 
  module.exports = { testUserController }
-
-
-
-

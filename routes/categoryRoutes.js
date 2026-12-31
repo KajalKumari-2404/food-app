@@ -5,7 +5,6 @@ const { createController, getAllCatController, updateCatController, deleteCatCon
 
 const router = express.Router();
 
-
 //routes
 //CREATE category
 router.post('/create', authMiddleware, createController);

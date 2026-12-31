@@ -69,7 +69,6 @@ const hashedPassword = await bcrypt.hash(password, salt);
 
 
 
-
 // const registerController = async (req, res) => {
 //     try {
 //         console.log("Step 1");

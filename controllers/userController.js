@@ -180,5 +180,4 @@ const deleteProfileController = async (req,res) => {
 };
 
 
-
 module.exports = { getUserController, updateUserController, resetPasswordController, updatePasswordController, deleteProfileController };
